@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  --color-surface: var(--surface);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-bright: var(--surface-bright);
+
+  --color-primary: var(--primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary: var(--on-primary);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+
+  --color-error: var(--error);
+  --color-error-container: var(--error-container);
+
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+}
+
+@layer base {
+  :root {
+    /* Premium Light Theme (Ultra-Elegant Minimalist) */
+    --surface: #FAFAFA; /* Zinc 50 for main background */
+    --surface-container: #FFFFFF; /* Pure white for cards */
+    --surface-container-low: #FFFFFF;
+    --surface-container-high: #F4F4F5; /* Zinc 100 for subtle hovers */
+    --surface-container-highest: #E4E4E7; /* Zinc 200 */
+    --surface-container-lowest: #FFFFFF;
+    --surface-bright: #FFFFFF;
+
+    --primary: #18181B; /* Ultra-Sleek Black/Zinc 900 as primary for elegance */
+    --primary-container: #F4F4F5; 
+    --on-primary: #FFFFFF;
+
+    --secondary: #18181B; /* Zinc 900 */
+    --secondary-container: #FAFAFA;
+    --on-secondary-container: #3F3F46; /* Zinc 700 */
+
+    --tertiary: #0EA5E9; /* Sky 500 */
+    --tertiary-container: #F0F9FF;
+
+    --error: #E11D48; /* Rose 600 */
+    --error-container: #FFF1F2;
+
+    --on-surface: #09090B; /* Zinc 950 */
+    --on-surface-variant: #71717A; /* Zinc 500 */
+    --outline: #E4E4E7; /* Zinc 200 - softer */
+    --outline-variant: #F4F4F5; /* Zinc 100 - softer */
+  }
+
+  .dark {
+    /* Premium Dark Theme (Linear-inspired) */
+    --surface: #09090b; /* Zinc 950 */
+    --surface-container: #18181b; /* Zinc 900 */
+    --surface-container-low: #09090b;
+    --surface-container-high: #27272a; /* Zinc 800 */
+    --surface-container-highest: #3f3f46; /* Zinc 700 */
+    --surface-container-lowest: #000000;
+    --surface-bright: #27272a;
+
+    --primary: #3B82F6; /* True Blue 500 */
+    --primary-container: #1D4ED8; /* True Blue 700 */
+    --on-primary: #ffffff;
+
+    --secondary: #e4e4e7; /* Zinc 200 */
+    --secondary-container: #27272a; /* Zinc 800 */
+    --on-secondary-container: #a1a1aa; /* Zinc 400 */
+
+    --tertiary: #38bdf8; /* Sky 400 */
+    --tertiary-container: #0284c7; /* Sky 600 */
+
+    --error: #f43f5e; /* Rose 500 */
+    --error-container: #be123c; /* Rose 700 */
+
+    --on-surface: #fafafa; /* Zinc 50 */
+    --on-surface-variant: #a1a1aa; /* Zinc 400 */
+    --outline: #3f3f46; /* Zinc 700 */
+    --outline-variant: #27272a; /* Zinc 800 */
+  }
+
+  body {
+    @apply bg-surface text-on-surface font-sans antialiased transition-colors duration-300;
+  }
+}
+
+@layer components {
+  .kinetic-gradient {
+    background: linear-gradient(135deg, var(--color-primary) 0%, #60A5FA 100%);
+  }
+
+  .glass-header {
+    @apply bg-surface/80 backdrop-blur-xl;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+
+  .kinetic-card {
+    background-color: var(--color-surface-container);
+    border: 1px solid var(--color-outline);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); /* Softer, Apple-like shadow */
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 1rem;
+  }
+
+  .kinetic-card-hover:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px 0 rgb(0 0 0 / 0.05);
+    border-color: var(--color-outline);
+  }
+
+  .premium-input {
+    background-color: var(--color-surface-container-high);
+    border: 1px solid transparent;
+    color: var(--color-on-surface);
+    transition: all 0.2s ease;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .premium-input:focus {
+    background-color: var(--color-surface-container);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-container);
+    outline: none;
+  }
+
+  .premium-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .premium-btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    border-radius: 0.5rem;
+    padding: 0.375rem 1rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  }
+
+  .premium-btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  }
+
+  .premium-btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .premium-btn-secondary {
+    @apply bg-surface-container-high text-on-surface hover:bg-surface-container-highest border border-outline-variant/50;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    @apply bg-surface rounded-full;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-outline-variant rounded-full hover:bg-outline transition-colors;
+  }
+}
