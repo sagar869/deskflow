@@ -4,12 +4,17 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useTasks, Task, Sprint } from '../context/TaskContext';
 import { CreateTaskModal } from './CreateTaskModal';
 import { CreateSprintModal } from './CreateSprintModal';
+import { GitHubImport } from './GitHubImport';
+import { Github, X } from 'lucide-react';
+
 
 export const Backlog: React.FC = () => {
   const { tasks, sprints, selectedProjectId, projects, addSprint, startSprint, completeSprint, updateTask, setSelectedTaskId, searchQuery, selectedCategoryId, getCategoryName } = useTasks();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSprintModalOpen, setIsSprintModalOpen] = useState(false);
+  const [isGitHubModalOpen, setIsGitHubModalOpen] = useState(false);
   const [editingSprint, setEditingSprint] = useState<Sprint | undefined>(undefined);
+
 
   const currentProject = projects.find(p => p.id === selectedProjectId) || projects[0];
   const projectTasks = tasks.filter(t => t.projectId === selectedProjectId && (!selectedCategoryId || (selectedCategoryId === 'uncategorized' ? !t.categoryId : t.categoryId === selectedCategoryId)) && (t.title.toLowerCase().includes(searchQuery.toLowerCase()) || t.id.toLowerCase().includes(searchQuery.toLowerCase())));
@@ -37,6 +42,12 @@ export const Backlog: React.FC = () => {
         </div>
         <div className="flex gap-3">
           <button
+            onClick={() => setIsGitHubModalOpen(true)}
+            className="flex items-center gap-2 px-5 py-2.5 bg-surface text-on-surface font-semibold text-xs rounded-xl border border-outline-variant shadow-sm hover:bg-surface-container transition-all"
+          >
+            <Github size={14} /> GitHub Sync
+          </button>
+          <button
             onClick={() => setIsSprintModalOpen(true)}
             className="flex items-center gap-2 px-5 py-2.5 bg-surface text-on-surface font-semibold text-xs rounded-xl border border-outline-variant shadow-sm hover:bg-surface-container transition-all"
           >
@@ -49,6 +60,7 @@ export const Backlog: React.FC = () => {
             <Plus size={14} /> New Directive
           </button>
         </div>
+
       </div>
 
       <div className="space-y-8">
@@ -168,7 +180,44 @@ export const Backlog: React.FC = () => {
         }}
         editSprint={editingSprint}
       />
+
+      <AnimatePresence>
+        {isGitHubModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsGitHubModalOpen(false)}
+              className="absolute inset-0 bg-on-surface/40 backdrop-blur-sm"
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="relative w-full max-w-xl bg-surface rounded-3xl border border-outline-variant shadow-2xl overflow-hidden"
+            >
+              <div className="p-6 border-b border-outline-variant/60 flex items-center justify-between bg-surface-container/50">
+                <div className="flex items-center gap-3">
+                  <Github size={20} />
+                  <h3 className="font-semibold text-on-surface">Synchronize GitHub Directives</h3>
+                </div>
+                <button 
+                  onClick={() => setIsGitHubModalOpen(false)}
+                  className="p-2 hover:bg-surface rounded-xl transition-colors"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="p-8">
+                <GitHubImport />
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
+
   );
 };
 

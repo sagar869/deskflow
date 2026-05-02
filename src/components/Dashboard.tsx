@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { CheckCircle2, CircleAlert, Zap, Timer, Package, Database, BookOpen, History, Share2, Terminal, Search, ChevronRight, LayoutPanelTop, LayoutGrid, ListFilter, Plus, MoreHorizontal, Rocket } from 'lucide-react';
+import { CheckCircle2, CircleAlert, Zap, Timer, Package, Database, BookOpen, History, Share2, Terminal, Search, ChevronRight, LayoutPanelTop, LayoutGrid, ListFilter, Plus, MoreHorizontal, Rocket, Github, ExternalLink } from 'lucide-react';
+
 import { motion, AnimatePresence } from 'motion/react';
 import { useTasks } from '../context/TaskContext';
 
 export const Dashboard: React.FC = () => {
-  const { tasks, projects, activities, selectedProjectId, setSelectedProjectId, setSelectedTaskId, selectedCategoryId, getCategoryName } = useTasks();
+  const { tasks, projects, activities, selectedProjectId, setSelectedProjectId, setSelectedTaskId, selectedCategoryId, getCategoryName, projectCommits } = useTasks();
+
   const [viewMode, setViewMode] = useState<'summary' | 'detailed'>('summary');
   const [issueFilter, setIssueFilter] = useState<'all' | 'urgent' | 'todo' | 'inprogress'>('all');
   const [showAllIssues, setShowAllIssues] = useState(false);
@@ -287,16 +289,42 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-surface-container rounded-3xl p-6 border border-outline-variant shadow-sm flex-1">
+          <div className="bg-surface-container rounded-3xl p-6 border border-outline-variant shadow-sm">
             <h2 className="text-sm font-semibold tracking-tight text-on-surface mb-6 flex items-center gap-2">
-              <Share2 className="text-on-surface-variant" size={16} /> System Pulse
+              <Github className="text-on-surface-variant" size={16} /> GitHub Live Pulse
+            </h2>
+            <div className="space-y-4">
+              {projectCommits.slice(0, 5).map((commit) => (
+                <div key={commit.id} className="p-3 bg-surface-container-high/40 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all cursor-default">
+                  <div className="flex justify-between items-start mb-1">
+                    <span className="text-[9px] font-black uppercase tracking-tighter text-primary">Commit {commit.sha.substring(0, 7)}</span>
+                    <a href={commit.url} target="_blank" rel="noopener noreferrer" className="text-on-surface-variant hover:text-primary transition-colors">
+                      <ExternalLink size={10} />
+                    </a>
+                  </div>
+                  <p className="text-[11px] font-bold text-on-surface line-clamp-2 leading-tight mb-2">{commit.message}</p>
+                  <div className="flex items-center justify-between text-[8px] font-black uppercase tracking-widest text-on-surface-variant">
+                    <span>{commit.author}</span>
+                    <span>{commit.date}</span>
+                  </div>
+                </div>
+              ))}
+              {projectCommits.length === 0 && (
+                <p className="text-[10px] font-medium text-on-surface-variant italic opacity-60 text-center py-4">No repository activity detected.</p>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-surface-container rounded-3xl p-6 border border-outline-variant shadow-sm">
+            <h2 className="text-sm font-semibold tracking-tight text-on-surface mb-6 flex items-center gap-2">
+              <Share2 className="text-on-surface-variant" size={16} /> System Activity
             </h2>
             <div className="relative pl-3 space-y-6 border-l-2 border-outline-variant ml-2">
-              {activities.filter(a => a.projectId === selectedProjectId).slice(0, 8).map((activity) => (
+              {activities.filter(a => a.projectId === selectedProjectId).slice(0, 5).map((activity) => (
                 <div key={activity.id} className="relative group">
                   <div className={`absolute -left-[1.05rem] top-1.5 w-2 h-2 rounded-full border border-surface ${activity.color === 'primary' ? 'bg-on-surface' : (activity.color === 'tertiary' ? 'bg-tertiary' : 'bg-outline')} z-10`}></div>
                   <div className={`text-[10px] font-medium text-on-surface-variant mb-0.5`}>{activity.time}</div>
-                  <p className="text-sm text-on-surface leading-snug font-medium tracking-tight group-hover:text-primary transition-colors">{activity.text}</p>
+                  <p className="text-[12px] text-on-surface leading-snug font-medium tracking-tight group-hover:text-primary transition-colors">{activity.text}</p>
                 </div>
               ))}
               {activities.filter(a => a.projectId === selectedProjectId).length === 0 && (
@@ -304,6 +332,7 @@ export const Dashboard: React.FC = () => {
               )}
             </div>
           </div>
+
           
         </div>
       </div>

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useAuth } from './AuthContext';
 
 export type TaskStatus = 'backlog' | 'todo' | 'inprogress' | 'inreview' | 'done';
 export type TaskPriority = 'urgent' | 'high' | 'medium' | 'low';
@@ -41,6 +42,16 @@ export interface TaskAttachment {
   time: string;
 }
 
+export interface GitHubCommit {
+  id: string;
+  message: string;
+  author: string;
+  date: string;
+  url: string;
+  sha: string;
+}
+
+
 export interface TaskCategory {
   id: string;
   name: string;
@@ -69,7 +80,15 @@ export interface Task {
   pending?: string;
   file?: string;
   fileSize?: string;
+  loggedTime?: number;
+  estimatedTime?: number;
+  customFields?: { key: string; value: string }[];
+  parentId?: string;
+  reporter?: string;
+  commits?: GitHubCommit[];
+  labels?: string[];
 }
+
 
 export interface TaskComment {
   id: string;
@@ -139,12 +158,14 @@ interface TaskContextType {
 
   isCreateModalOpen: boolean;
   defaultCategoryForModal: string | undefined;
-  openCreateModal: (categoryId?: string) => void;
+  openCreateModal: (categoryId?: string, parentId?: string) => void;
   closeCreateModal: () => void;
   getCategoryName: (id: string) => string;
+  sprints: Sprint[];
+  projectCommits: GitHubCommit[];
+  setProjectCommits: (commits: GitHubCommit[]) => void;
 }
 
-import { useAuth } from './AuthContext';
 
 const TaskContext = createContext<TaskContextType | undefined>(undefined);
 
@@ -199,7 +220,23 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [activities, setActivities] = useState<Activity[]>([]);
+  const [projectCommitsMap, setProjectCommitsMap] = useState<Record<string, GitHubCommit[]>>(() => {
+    const saved = localStorage.getItem('kinetic-project-commits-map');
+    return saved ? JSON.parse(saved) : {};
+  });
+  
+  const projectCommits = projectCommitsMap[selectedProjectId] || [];
+  
+  const setProjectCommits = (commits: GitHubCommit[]) => {
+    setProjectCommitsMap(prev => ({
+      ...prev,
+      [selectedProjectId]: commits
+    }));
+  };
+
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+
+
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -232,14 +269,18 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, ...prev.slice(0, 14)]);
   };
 
-  const openCreateModal = (categoryId?: string) => {
+  const [defaultParentIdForModal, setDefaultParentIdForModal] = useState<string | undefined>(undefined);
+  
+  const openCreateModal = (categoryId?: string, parentId?: string) => {
     setDefaultCategoryForModal(categoryId);
+    setDefaultParentIdForModal(parentId);
     setIsCreateModalOpen(true);
   };
 
   const closeCreateModal = () => {
     setIsCreateModalOpen(false);
     setDefaultCategoryForModal(undefined);
+    setDefaultParentIdForModal(undefined);
   };
 
   useEffect(() => {
@@ -252,7 +293,10 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem('kinetic-members', JSON.stringify(members));
     localStorage.setItem('kinetic-teams', JSON.stringify(teams));
     localStorage.setItem('kinetic-categories', JSON.stringify(categories));
-  }, [projects, sprints, members, teams, categories]);
+    localStorage.setItem('kinetic-project-commits-map', JSON.stringify(projectCommitsMap));
+  }, [projects, sprints, members, teams, categories, projectCommitsMap]);
+
+
 
   const addTask = (taskData: Omit<Task, 'id' | 'projectId'>) => {
     const newId = `KA-${1000 + tasks.length + 1}`;
@@ -423,10 +467,13 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       defaultCategoryForModal,
       openCreateModal,
       closeCreateModal,
-      getCategoryName
+      getCategoryName,
+      projectCommits,
+      setProjectCommits
     }}>
       {children}
     </TaskContext.Provider>
+
   );
 };
 

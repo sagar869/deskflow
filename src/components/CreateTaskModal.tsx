@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { X, Calendar, User, Tag, Send, AlertCircle, Users, Rocket } from 'lucide-react';
+import { X, Calendar, User, Tag, Send, AlertCircle, Users, Rocket, Paperclip, Image as ImageIcon, Video, FileText, Trash2, Plus } from 'lucide-react';
+
+
 import { motion, AnimatePresence } from 'motion/react';
 import { useTasks, TaskStatus, TaskPriority } from '../context/TaskContext';
 
@@ -21,6 +23,13 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ isOpen, onClos
   const [dueDate, setDueDate] = useState('');
   const [selectedCatId, setSelectedCatId] = useState(defaultCategoryForModal || '');
   const [selectedSprintId, setSelectedSprintId] = useState(defaultSprintId || '');
+  const [attachments, setAttachments] = useState<any[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
+  const [customLabel, setCustomLabel] = useState('');
+  const [showCustomLabelInput, setShowCustomLabelInput] = useState(false);
+
+
 
   React.useEffect(() => {
     if (defaultCategoryForModal) {
@@ -54,8 +63,12 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ isOpen, onClos
       assignee: selectedMember?.avatar,
       initials: selectedMember ? selectedMember.name.split(' ').map(n => n[0]).join('') : undefined,
       sprintId: selectedSprintId || undefined,
-      reporter: selectedReporter?.avatar
+      reporter: selectedReporter?.avatar,
+      attachments: attachments.length > 0 ? attachments : undefined,
+      labels: selectedLabels.length > 0 ? selectedLabels : undefined
     });
+
+
 
     // Reset and close
     setTitle('');
@@ -66,8 +79,63 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ isOpen, onClos
     setAssigneeId('');
     setReporterId('');
     setDueDate('');
+    setAttachments([]);
+    setSelectedLabels([]);
+    setCustomLabel('');
     onClose();
   };
+
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setIsUploading(true);
+    const newAttachments: any[] = [];
+    let processed = 0;
+
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const url = event.target?.result as string;
+        const type = file.type.startsWith('image/') ? 'image' : (file.type.startsWith('video/') ? 'video' : 'file');
+        
+        newAttachments.push({
+          id: Math.random().toString(),
+          name: file.name,
+          url: url,
+          type: type,
+          size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
+          time: 'Just now'
+        });
+
+        processed++;
+        if (processed === files.length) {
+          setAttachments(prev => [...prev, ...newAttachments]);
+          setIsUploading(false);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeAttachment = (id: string) => {
+    setAttachments(prev => prev.filter(a => a.id !== id));
+  };
+
+  const addLabel = (label: string) => {
+    if (label && !selectedLabels.includes(label)) {
+      setSelectedLabels(prev => [...prev, label]);
+    }
+    setCustomLabel('');
+    setShowCustomLabelInput(false);
+  };
+
+  const removeLabel = (label: string) => {
+    setSelectedLabels(prev => prev.filter(l => l !== label));
+  };
+
+
 
   return (
     <AnimatePresence>
@@ -233,6 +301,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ isOpen, onClos
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
+
                   <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant ml-1">Category</label>
                     <div className="relative">
@@ -251,16 +320,114 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ isOpen, onClos
                   </div>
                   <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant ml-1">Labels / Tags</label>
-                    <div className="relative">
-                      <Tag className="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant" size={14} />
-                      <input
-                        placeholder="e.g. backend, frontend..."
-                        className="premium-input w-full pl-11 font-bold uppercase tracking-widest"
-                      />
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap gap-2 mb-2">
+                        {selectedLabels.map(label => (
+                          <span key={label} className="flex items-center gap-1.5 px-2 py-1 rounded bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest border border-primary/20">
+                            {label}
+                            <button type="button" onClick={() => removeLabel(label)} className="hover:text-on-surface">
+                              <X size={10} />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                      
+                      <div className="flex gap-2">
+                        <select
+                          onChange={(e) => {
+                            if (e.target.value === 'custom') {
+                              setShowCustomLabelInput(true);
+                            } else if (e.target.value) {
+                              addLabel(e.target.value);
+                              e.target.value = '';
+                            }
+                          }}
+                          className="premium-input flex-1 font-bold uppercase tracking-widest text-[10px]"
+                        >
+                          <option value="">Select Label</option>
+                          <option value="Frontend">Frontend</option>
+                          <option value="Backend">Backend</option>
+                          <option value="Design">Design</option>
+                          <option value="API">API</option>
+                          <option value="custom">+ Add Custom...</option>
+                        </select>
+
+                        {showCustomLabelInput && (
+                          <div className="flex-1 flex gap-2">
+                            <input
+                              placeholder="New label..."
+                              value={customLabel}
+                              onChange={(e) => setCustomLabel(e.target.value)}
+                              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addLabel(customLabel))}
+                              className="premium-input flex-1 font-bold uppercase tracking-widest text-[10px]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => addLabel(customLabel)}
+                              className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-on-primary shadow-lg shadow-primary/20 hover:scale-105 transition-all"
+                            >
+                              <Plus size={16} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
+                  </div>
+
+                </div>
+
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-on-surface-variant ml-1 flex items-center gap-2">
+                    <Paperclip size={12} /> Tactical Media Evidence
+                  </label>
+                  
+                  <div className="grid grid-cols-1 gap-4">
+                    <div className="flex flex-wrap gap-3">
+                      {attachments.map((file) => (
+                        <div key={file.id} className="relative w-20 h-20 bg-surface-container-high rounded-xl border border-outline-variant/10 overflow-hidden group">
+                          {file.type === 'image' ? (
+                            <img src={file.url} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center">
+                              {file.type === 'video' ? <Video size={24} className="text-on-surface-variant" /> : <FileText size={24} className="text-on-surface-variant" />}
+                            </div>
+                          )}
+                          <button 
+                            type="button"
+                            onClick={() => removeAttachment(file.id)}
+                            className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      ))}
+                      
+                      <label className="w-20 h-20 bg-surface-container border-2 border-dashed border-outline-variant/20 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-surface-container-high transition-all group">
+                        <div className="flex flex-col items-center gap-1">
+                          <Plus size={16} className="text-on-surface-variant group-hover:text-primary transition-colors" />
+                          <span className="text-[8px] font-black uppercase tracking-tighter text-on-surface-variant">Add Media</span>
+                        </div>
+                        <input 
+                          type="file" 
+                          multiple 
+                          accept="image/*,video/*" 
+                          onChange={handleFileSelect} 
+                          className="hidden" 
+                        />
+                      </label>
+                    </div>
+                    
+                    {isUploading && (
+                      <div className="flex items-center gap-2 text-[10px] font-bold text-primary animate-pulse">
+                        <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                        ENCRYPTING MEDIA ASSETS...
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
+
+
 
               <footer className="p-6 bg-surface-container-high border-t border-outline-variant/10 flex justify-end gap-3">
                 <button

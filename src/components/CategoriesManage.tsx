@@ -5,7 +5,11 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { useTasks, TaskStatus } from '../context/TaskContext';
 
-export const CategoriesManage: React.FC = () => {
+interface CategoriesManageProps {
+  setActiveTab: (tab: string) => void;
+}
+
+export const CategoriesManage: React.FC<CategoriesManageProps> = ({ setActiveTab }) => {
   const { categories, tasks, setSelectedTaskId, updateTaskStatus } = useTasks();
 
   const [catViewMode, setCatViewMode] = useState<Record<string, 'kanban' | 'list'>>({});

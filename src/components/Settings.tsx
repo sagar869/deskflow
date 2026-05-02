@@ -7,6 +7,8 @@ import { useTheme } from '../context/ThemeContext';
 import { AddMemberModal } from './AddMemberModal';
 import { TeamAssignmentModal } from './TeamAssignmentModal';
 import { CreateTeamModal } from './CreateTeamModal';
+import { GitHubImport } from './GitHubImport';
+
 
 export const Settings: React.FC = () => {
   const { user, logout } = useAuth();
@@ -239,23 +241,39 @@ export const Settings: React.FC = () => {
       case 'integrations':
         return (
           <section className="bg-surface p-8 rounded-3xl border border-outline-variant shadow-sm space-y-8">
-            <div className="flex items-center gap-3">
-              <Archive className="text-on-surface-variant" size={20} />
-              <h3 className="text-lg font-semibold tracking-tight text-on-surface">External Sync</h3>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Archive className="text-on-surface-variant" size={20} />
+                <h3 className="text-lg font-semibold tracking-tight text-on-surface">External Sync Protocols</h3>
+              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {['GitHub Hub', 'Slack Sync', 'Discord Flow', 'Cloud Workspace'].map((tool, i) => (
-                <div key={i} className="p-6 bg-surface-container/50 rounded-3xl border border-outline-variant/60 flex flex-col items-center gap-4 group hover:border-outline transition-all cursor-pointer shadow-sm">
+
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+              <div className="lg:col-span-3">
+                <GitHubImport />
+              </div>
+              
+              <div className="lg:col-span-2 space-y-4">
+                <div className="p-6 bg-surface-container/50 rounded-3xl border border-outline-variant/60 flex flex-col items-center gap-4 group hover:border-outline transition-all cursor-pointer shadow-sm opacity-60 grayscale hover:grayscale-0">
                   <div className="w-12 h-12 bg-surface border border-outline-variant rounded-xl flex items-center justify-center text-on-surface-variant group-hover:text-on-surface shadow-sm transition-all">
                     <BarChart3 size={20} />
                   </div>
-                  <p className="text-sm font-semibold text-on-surface tracking-tight uppercase">{tool}</p>
-                  <span className="text-[10px] font-semibold text-primary bg-surface border border-outline-variant/60 px-3 py-1.5 rounded-full shadow-sm hover:bg-surface-container">Authorize Access</span>
+                  <p className="text-sm font-semibold text-on-surface tracking-tight uppercase">Slack Sync</p>
+                  <span className="text-[10px] font-semibold text-on-surface-variant bg-surface border border-outline-variant/60 px-3 py-1.5 rounded-full shadow-sm">Offline</span>
                 </div>
-              ))}
+                
+                <div className="p-6 bg-surface-container/50 rounded-3xl border border-outline-variant/60 flex flex-col items-center gap-4 group hover:border-outline transition-all cursor-pointer shadow-sm opacity-60 grayscale hover:grayscale-0">
+                  <div className="w-12 h-12 bg-surface border border-outline-variant rounded-xl flex items-center justify-center text-on-surface-variant group-hover:text-on-surface shadow-sm transition-all">
+                    <Globe size={20} />
+                  </div>
+                  <p className="text-sm font-semibold text-on-surface tracking-tight uppercase">Discord Flow</p>
+                  <span className="text-[10px] font-semibold text-on-surface-variant bg-surface border border-outline-variant/60 px-3 py-1.5 rounded-full shadow-sm">Offline</span>
+                </div>
+              </div>
             </div>
           </section>
         );
+
 
       case 'appearance':
         return (

@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { X, Calendar, User, Tag, Send, AlertCircle, Users, CheckCircle2, MoreHorizontal, History, Trash2, MessageSquare, Clock, Plus, Paperclip, Image as ImageIcon, Video, FileText, Play, Download, Zap, ChevronDown } from 'lucide-react';
+import { X, Calendar, User, Tag, Send, AlertCircle, Users, CheckCircle2, MoreHorizontal, History, Trash2, MessageSquare, Clock, Plus, Paperclip, Image as ImageIcon, Video, FileText, Play, Download, Zap, ChevronDown, Github, ExternalLink } from 'lucide-react';
+
 import { motion, AnimatePresence } from 'motion/react';
 import { useTasks, TaskStatus, TaskPriority, TaskAttachment } from '../context/TaskContext';
 import { useAuth } from '../context/AuthContext';
@@ -171,6 +172,19 @@ export const TaskDetail: React.FC = () => {
                 </div>
               </section>
 
+              <section className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <FileText size={18} className="text-primary" />
+                  <h3 className="text-xs font-black uppercase tracking-widest text-on-surface-variant">Mission Directive</h3>
+                </div>
+                <div className="bg-surface-container-high/20 p-6 rounded-2xl border border-outline-variant/5">
+                  <p className="text-sm font-medium text-on-surface leading-relaxed whitespace-pre-wrap select-text">
+                    {task.description || 'No detailed directive provided for this mission.'}
+                  </p>
+                </div>
+              </section>
+
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-surface-container-high/30 p-4 rounded-xl border border-outline-variant/5">
                   <div className="flex items-center gap-2 mb-2 text-on-surface-variant">
@@ -279,6 +293,44 @@ export const TaskDetail: React.FC = () => {
                   )}
                 </div>
               </section>
+
+              <section className="space-y-6">
+                <div className="flex items-center gap-3">
+                  <Github size={18} className="text-on-surface" />
+                  <h3 className="text-xs font-black uppercase tracking-widest text-on-surface-variant">Code Integrations</h3>
+                </div>
+                
+                <div className="space-y-3">
+                  {task.commits?.map((commit) => (
+                    <div key={commit.id} className="bg-surface-container-high/40 p-4 rounded-xl border border-outline-variant/10 group hover:border-primary/20 transition-all">
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-5 h-5 rounded bg-on-surface text-surface flex items-center justify-center">
+                            <Github size={12} />
+                          </div>
+                          <span className="text-[10px] font-black uppercase tracking-tighter text-on-surface-variant">Commit {commit.sha.substring(0, 7)}</span>
+                        </div>
+                        <a href={commit.url} target="_blank" rel="noopener noreferrer" className="p-1 text-on-surface-variant hover:text-primary transition-colors">
+                          <ExternalLink size={14} />
+                        </a>
+                      </div>
+                      <p className="text-xs font-bold text-on-surface mb-2 leading-snug">{commit.message}</p>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-primary">{commit.author}</span>
+                        <span className="w-1 h-1 rounded-full bg-outline-variant"></span>
+                        <span className="text-[9px] font-medium text-on-surface-variant uppercase">{commit.date}</span>
+                      </div>
+                    </div>
+                  ))}
+                  {(!task.commits || task.commits.length === 0) && (
+                    <div className="py-8 text-center border-2 border-dashed border-outline-variant/10 rounded-2xl opacity-30">
+                      <Github className="mx-auto mb-3" size={24} />
+                      <p className="text-[10px] font-black uppercase tracking-widest">No code commits linked.<br />Mention <span className="text-primary">{task.id}</span> in your commit message.</p>
+                    </div>
+                  )}
+                </div>
+              </section>
+
 
               <section className="space-y-8 pb-20">
                 <div className="flex items-center justify-between">
